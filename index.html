@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kartini Multiverse Live</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- FIREBASE V8 -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<style>
+body{margin:0;font-family:Poppins;background:#0f172a;color:white;overflow:hidden}
+
+/* BATIK */
+.batik-layer{
+position:fixed;width:100%;height:100%;
+background:radial-gradient(circle at 20% 30%, rgba(212,175,55,0.08), transparent 40%);
+z-index:0;pointer-events:none;
+}
+.grain-layer{
+position:fixed;width:100%;height:100%;
+background:url('https://www.transparenttextures.com/patterns/asfalt-dark.png');
+opacity:0.2;z-index:0;
+}
+
+/* MENU */
+#menu{
+position:absolute;width:100%;height:100%;
+display:flex;flex-direction:column;justify-content:center;align-items:center;
+z-index:2;text-align:center;
+}
+.btn{
+padding:14px 28px;border-radius:30px;
+background:#D4AF37;color:black;margin:8px;
+cursor:pointer;
+}
+
+/* WORLD */
+#world{display:none;z-index:2;position:relative}
+
+/* TOP */
+.top{
+position:fixed;top:10px;left:10px;right:10px;
+display:flex;justify-content:space-between;
+}
+.glass{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:8px;border-radius:20px;
+}
+
+/* INPUT */
+.inputBox{
+position:fixed;bottom:15px;width:100%;
+display:flex;justify-content:center;gap:10px;
+}
+input{
+padding:12px;border-radius:25px;border:none;
+background:rgba(255,255,255,0.1);
+color:white;width:60%;
+}
+button{
+padding:12px;border:none;border-radius:25px;
+background:#D4AF37;
+}
+
+/* OBJECT */
+.object{
+position:absolute;font-size:14px;
+animation:float 5s forwards;
+}
+@keyframes float{
+to{transform:translateY(-120px);opacity:0;}
+}
+
+/* GALLERY */
+#gallery{
+position:fixed;right:0;top:0;width:70%;height:100%;
+background:black;transform:translateX(100%);
+transition:0.3s;padding:10px;overflow:auto;
+}
+#gallery.show{transform:translateX(0);}
+.msg{
+background:rgba(255,255,255,0.1);
+margin:5px;padding:8px;border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="batik-layer"></div>
+<div class="grain-layer"></div>
+
+<!-- MENU -->
+<div id="menu">
+<h1>Kartini Multiverse</h1>
+<p>Klik untuk masuk & tinggalkan jejakmu</p>
+<div class="btn" onclick="start()">Masuk</div>
+</div>
+
+<!-- WORLD -->
+<div id="world">
+
+<div class="top">
+<div class="glass" id="progress">Loading...</div>
+<div class="glass" onclick="toggleGallery()">Jejak</div>
+</div>
+
+<div id="gallery"></div>
+
+<div class="inputBox">
+<input id="msg" placeholder="Tulis harapanmu...">
+<button onclick="send()">Kirim</button>
+</div>
+
+</div>
+
+<script>
+// ================= FIREBASE CONFIG =================
+var firebaseConfig = {
+  apiKey: "AIzaSyDIu9V77sWo47UsuoaFCdiSId6NFhUQXeo",
+  authDomain: "kartini-project.firebaseapp.com",
+  databaseURL: "https://kartini-project-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "kartini-project",
+  storageBucket: "kartini-project.firebasestorage.app",
+  messagingSenderId: "845493468038",
+  appId: "1:845493468038:web:fca02bbe352e00f67eca07"
+};
+
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+// ================= START =================
+function start(){
+document.getElementById("menu").style.display="none";
+document.getElementById("world").style.display="block";
+}
+
+// ================= SEND =================
+function send(){
+let text=document.getElementById("msg").value;
+if(!text.trim()) return;
+
+db.ref("messages").push({
+text:text,
+x:Math.random()*window.innerWidth,
+y:window.innerHeight-50
+});
+
+document.getElementById("msg").value="";
+}
+
+// ================= REALTIME =================
+db.ref("messages").on("child_added",function(data){
+let msg=data.val();
+
+// tampil di layar
+let el=document.createElement("div");
+el.className="object";
+el.style.left=msg.x+"px";
+el.style.top=msg.y+"px";
+el.innerText="🌸 "+msg.text;
+
+document.body.appendChild(el);
+setTimeout(()=>el.remove(),5000);
+
+// masuk gallery
+let div=document.createElement("div");
+div.className="msg";
+div.innerText="🌸 "+msg.text;
+document.getElementById("gallery").prepend(div);
+
+// counter
+document.getElementById("progress").innerText =
+"Total Jejak: "+document.querySelectorAll('.msg').length;
+});
+
+// ================= GALLERY =================
+function toggleGallery(){
+document.getElementById("gallery").classList.toggle("show");
+}
+</script>
+
+</body>
+</html>
